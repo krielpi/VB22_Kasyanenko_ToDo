@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>To Do</title>
+</head>
+<body>
+    <div class="container">
+        <h1>TO DO</h1>
+
+        <form id="form">
+            <input name="text" type="text" class="task-input" placeholder="Введите задачу">
+            <button class="task-add">Добавить</button>
+            <div class="input-error">Максимальная длина строки — 250 символов</div>
+        </form>
+
+        <button class="tasks-clear" disabled>Удалить выполненные задачи</button>
+
+        <div class="tabs">
+            <button data-filter="all" class="tab active">Все (<span class="count-all">0</span>)</button>
+            <button data-filter="active" class="tab">Активные (<span class="count-active">0</span>)</button>
+            <button data-filter="completed" class="tab">Завершённые (<span class="count-completed">0</span>)</button>
+        </div>
+
+        <div class="btn-block"></div>
+        
+        <ul class="task-list"></ul>
+
+        <div class="pagination"></div>
+    </div>
+</body>
+<script src="script.js"></script>
+</html>
