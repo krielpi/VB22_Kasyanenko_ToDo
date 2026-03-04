@@ -2,7 +2,7 @@ const express = require("express");
 const app = express();
 const PORT = 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: '50kb' }));
 
 app.use((req, res, next) => {
     res.setHeader("Access-Control-Allow-Origin", "*"); 

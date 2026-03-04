@@ -9,35 +9,37 @@
         });
     });
 
+    const maxLenght = 250;
+
     router.post("/", (req, res) => {
-    const { text, completed } = req.body;
+        const { text, completed } = req.body;
 
-    db.run(
-        `INSERT INTO tasks (text, completed) VALUES (?, ?)`,
-        [text, completed ? 1 : 0],
-        function (err) {
-            if (err) {
-                console.error(err);
-                return res.status(500).json({ error: err.message });
-            }
-
-            res.json({status: "ok", message: "Задача добавлена", id: this.lastID});
+        if (!text || typeof text !== "string" || text.length > maxLenght) {
+            return res.status(400).json({ error: "Некорректный текст задачи" });
         }
-    );
+
+        db.run(
+            `INSERT INTO tasks (text, completed) VALUES (?, ?)`,
+            [text, completed ? 1 : 0],
+            function (err) {
+                if (err) {
+                    console.error(err);
+                    return res.status(500).json({ error: err.message });
+                }
+
+                res.json({status: "ok", message: "Задача добавлена", id: this.lastID});
+            }
+        );
     });
 
     router.patch("/:id", (req, res) => {
-        // const { id } = req.params;
-        // const { text, completed } = req.body;
-        // db.run(
-        //     "UPDATE tasks SET text=?, completed=? WHERE id=?",
-        //     [text, completed ? 1 : 0, id],
-        //     function(err) {
-        //         if (err) return res.status(500).json({ error: err.message });
-        //         res.json({ status: "updated" });
-        //     }
-        // );
         const id = Number(req.params.id);
+
+        if (req.body.text !== undefined) {
+            if (typeof req.body.text !== "string" || req.body.text.length > maxLenght) {
+                return res.status(400).json({ error: "Некорректный текст" });
+            }
+        }
 
         db.get("SELECT * FROM tasks WHERE id = ?", [id], (err, task) => {
             if (err) {
