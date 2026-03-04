@@ -48,12 +48,23 @@ function showTasks() {
         const realIndex = tasks.indexOf(task), 
             li = document.createElement('li');
 
-        li.innerHTML = `<input type="checkbox" ${task.done ? 'checked' : ''}>
-        <span class="task-text ${task.done ? 'done' : ''}">${task.text}</span>
-        <button class="task-clear">Удалить</button>`;
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.done;
 
-        const checkbox = li.querySelector('input');
-        const clearBtn = li.querySelector('.task-clear');
+        const span = document.createElement('span');
+        span.className = 'task-text';
+        if (task.done) span.classList.add('done');
+
+        span.textContent = task.text;
+
+        const clearBtn = document.createElement('button');
+        clearBtn.className = 'task-clear';
+        clearBtn.textContent = 'Удалить';
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(clearBtn);
 
         checkbox.addEventListener('change', function () {
         tasks[realIndex].done = checkbox.checked;
@@ -118,7 +129,6 @@ function showTasks() {
     
     showPagination(totalPages);
     chooseAll();
-    // deleteSelected();
     updateTabCounts();
     updateClearCompletedBtn();
 }
@@ -156,11 +166,10 @@ function addTask() {
         if (!res.ok) throw new Error('Ошибка сервера: ' + res.status);
         return res.json();
     })
-    .then(data => {
-        tasks.unshift({ text: data.text, done: data.completed, id: data.id });
+    .then(() => {
         currentPage = 1;
         input.value = '';
-        showTasks();
+        fetchTasks();
     })
     .catch(err => console.error(err));
 }
@@ -212,25 +221,6 @@ function updateTaskOnServer(task) {
     .catch(err => console.error(err));
 }
 
-// function deleteSelected() {
-//     const hasChecked = tasks.some(task => task.done);
-//     if(!hasChecked) return;
-
-//     const delSelectedBtn = document.createElement('button');
-//     delSelectedBtn.classList.add('del-selected');
-//     delSelectedBtn.innerHTML = 'Удалить выбранное';
-
-//     btnBlock.appendChild(delSelectedBtn);
-
-//     delSelectedBtn.addEventListener('click', function () {
-//         if (confirm('Удалить выбранные задачи?')) {
-//             tasks = tasks.filter(task => !task.done);
-//             currentPage = 1;
-//             showTasks();
-//         }
-//     });
-// }
-
 function updateTabCounts() {
     const allCount = tasks.length;
     const activeCount = tasks.filter(task => !task.done).length;
@@ -267,7 +257,7 @@ form.addEventListener('submit', function(e) {
 
 input.addEventListener('keydown', function(e) {
     if(e.key === 'Escape') input.value = '';
-    if(e.key === 'Enter') addTask();
+
 });
 
 input.addEventListener('input', () => {
